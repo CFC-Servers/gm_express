@@ -16,6 +16,10 @@ express._preDlReceivers = {}
 express._maxDataSize = 24 * 1024 * 1024
 express._jsonHeaders = { ["Content-Type"] = "application/json" }
 express._bytesHeaders = { ["Accept"] = "application/octet-stream" }
+express.proofTimeout = CreateConVar(
+    "express_proof_timeout", "600", FCVAR_ARCHIVE,
+    "How long (in seconds) to keep an unresolved proof callback before pruning it", 60
+)
 
 
 -- Removes a receiver --
@@ -204,10 +208,10 @@ function express.OnProof( _, ply )
     local prefix = ply and ply:SteamID64() .. "-" or ""
     local hash = prefix .. net.ReadString()
 
-    local cb = express._awaitingProof[hash]
-    if not cb then return end
+    local entry = express._awaitingProof[hash]
+    if not entry then return end
 
-    cb( ply )
+    entry.cb( ply )
     express._awaitingProof[hash] = nil
 end
 

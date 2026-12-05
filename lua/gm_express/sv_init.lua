@@ -56,7 +56,7 @@ function express:SetExpected( hash, cb, plys )
 
     for _, ply in ipairs( plys ) do
         local key = ply:SteamID64() .. "-" .. hash
-        self._awaitingProof[key] = cb
+        self._awaitingProof[key] = { cb = cb, createdAt = os.time() }
     end
 end
 
@@ -82,3 +82,14 @@ function express._onPlayerLoaded( ply )
 end
 
 hook.Add( "PlayerFullLoad", "Express_PlayerReady", express._onPlayerLoaded )
+
+
+-- Clears pending proof callbacks for a player that has left --
+hook.Add( "PlayerDisconnected", "Express_ClearAwaitingProof", function( ply )
+    local prefix = ply:SteamID64() .. "-"
+    for key in pairs( express._awaitingProof ) do
+        if string.sub( key, 1, #prefix ) == prefix then
+            express._awaitingProof[key] = nil
+        end
+    end
+end )

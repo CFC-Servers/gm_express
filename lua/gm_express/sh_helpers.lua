@@ -201,6 +201,21 @@ end
 timer.Create( "Express_PutCachePrune", 300, 0, express._prunePutCache )
 
 
+-- Removes expired proof callbacks so their memory use stays bounded --
+function express._pruneAwaitingProof()
+    local now = os.time()
+    local maxAge = express.proofTimeout:GetFloat()
+
+    for hash, entry in pairs( express._awaitingProof ) do
+        if now > ( entry.createdAt + maxAge ) then
+            express._awaitingProof[hash] = nil
+        end
+    end
+end
+
+timer.Create( "Express_ProofPrune", 60, 0, express._pruneAwaitingProof )
+
+
 -- TODO: Fix GLuaTest so we can actually test this function...
 -- Creates a contextual callback for the :_put endpoint, delaying the notification to the recipient(s) --
 function express:_putCallback( message, plys, onProof )

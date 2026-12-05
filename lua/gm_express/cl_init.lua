@@ -49,5 +49,5 @@ end
 
 
 function express:SetExpected( hash, cb )
-    self._awaitingProof[hash] = cb
+    self._awaitingProof[hash] = { cb = cb, createdAt = os.time() }
 end
